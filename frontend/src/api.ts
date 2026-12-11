@@ -285,8 +285,12 @@ export type RuleLab = {
 };
 export type Trials = { columns: string[]; rows: Record<string, string | number | null>[] };
 
+/** Base URL of the API. "" = the same server that serves the page (`python app.py`, Render). A static copy of the
+ * site on another host (InfinityFree) sets it in /config.js (scripts/build_infinityfree.py, DECISIONS #68). */
+export const API = (((window as unknown as { PFE_API?: string }).PFE_API) ?? "").replace(/\/+$/, "");
+
 async function get<T>(url: string): Promise<T> {
-  const r = await fetch(url);
+  const r = await fetch(API + url);
   if (!r.ok) throw new Error(`${url}: ${r.status} ${await r.text()}`);
   return r.json() as Promise<T>;
 }
@@ -312,7 +316,7 @@ export const api = {
   rulelab: () => get<RuleLab>("/api/rulelab"),
   trials: () => get<Trials>("/api/trials"),
   mix: async (body: MixIn): Promise<Mix> => {
-    const r = await fetch("/api/mix", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(API + "/api/mix", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (r.status === 422) {
       const d = await r.json().catch(() => ({}));
       const det = d.detail ?? {};
@@ -322,7 +326,7 @@ export const api = {
     return r.json();
   },
   advisor: async (body: AdvisorIn): Promise<Advisor> => {
-    const r = await fetch("/api/advisor", { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch(API + "/api/advisor", { method: "POST", headers: { "Content-Type": "application/json" },
                                             body: JSON.stringify(body) });
     if (r.status === 422) {
       const d = await r.json().catch(() => ({}));
@@ -338,7 +342,7 @@ export const api = {
     return r.json();
   },
   personal: async (body: PersonalIn): Promise<Personal> => {
-    const r = await fetch("/api/advisor", { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch(API + "/api/advisor", { method: "POST", headers: { "Content-Type": "application/json" },
                                             body: JSON.stringify(body) });
     if (r.status === 422) {
       const det = (await r.json().catch(() => ({}))).detail ?? {};
@@ -353,7 +357,7 @@ export const api = {
     return r.json();
   },
   forecast: async (body: ForecastIn): Promise<Forecast> => {
-    const r = await fetch("/api/forecast", { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch(API + "/api/forecast", { method: "POST", headers: { "Content-Type": "application/json" },
                                              body: JSON.stringify(body) });
     if (!r.ok) throw new Error(await r.text());
     return r.json();

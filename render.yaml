@@ -1,0 +1,17 @@
+# Render (render.com) blueprint for the Python API + the site (DECISIONS #68). Free plan: the service sleeps after
+# 15 minutes without visitors; the first request after that waits 30-60 s. Steps: deploy/infinityfree/README_RU.md.
+services:
+  - type: web
+    name: pension-fund-evaluator
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/meta
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      # Address(es) of the InfinityFree site allowed to call the API, comma-separated, e.g.
+      # https://pfe.infinityfreeapp.com,http://pfe.infinityfreeapp.com  (set in the Render dashboard)
+      - key: PFE_CORS_ORIGINS
+        sync: false

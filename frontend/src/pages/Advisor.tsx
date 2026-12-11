@@ -1,7 +1,7 @@
 // Strategy tab (Pension Advisor 2.0): 1 profile -> 2 investment preferences -> 3 portfolio.
 // Every number comes from POST /api/advisor (pfe.core.advisor); this file only renders and formats.
 import { useId, useState, type ReactNode } from "react";
-import { api, DataMissing, isFeasible, Refused, type Advisor as A, type AdvisorBreach, type AdvisorFeasible,
+import { API, api, DataMissing, isFeasible, Refused, type Advisor as A, type AdvisorBreach, type AdvisorFeasible,
   type AdvisorIn, type AdvisorObjective } from "../api";
 import { RuleCard } from "./RuleLab";
 import { Advanced, Arrowed, Badge, btn, Card, Disclaimer, ErrorBox, FieldError, Fade, Fold, HelpTip, Loading, NumberField, Range,
@@ -630,7 +630,7 @@ export default function Advisor() {
             <p className="text-sm text-ink-2">{a.explanation(month(d.history.start), month(d.history.end), day(d.usd_as_of),
               num(d.history.shrinkage, 2))}</p>
             <p className="text-sm text-steel">{a.openParams}</p>
-            <a className="text-sm font-medium text-ink underline" href="/api/advisor/scenarios.xlsx">{a.excel}</a>
+            <a className="text-sm font-medium text-ink underline" href={`${API}/api/advisor/scenarios.xlsx`}>{a.excel}</a>
           </Card>
           {isFeasible(d) && <Card>
             <h3 className="mb-3 text-[17px] font-bold text-ink">{a.stress}</h3>

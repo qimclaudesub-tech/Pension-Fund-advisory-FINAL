@@ -14,6 +14,7 @@ import functools
 import hashlib
 from io import BytesIO
 import json
+import os
 import webbrowser
 from datetime import date
 
@@ -43,6 +44,20 @@ if registry.benchmark_key() != config.BENCHMARK:
     raise RuntimeError("config/ipm_registry.yaml: the benchmark's data_key must equal config.BENCHMARK")
 
 app = FastAPI(title="Pension Fund Evaluator", docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+
+def cors_origins(value: str | None = None) -> list[str]:
+    """Sites allowed to call this API from another address — a static copy of the frontend, e.g. on InfinityFree
+    (DECISIONS #68): PFE_CORS_ORIGINS="https://pfe.example.com,http://pfe.example.com". Empty (the default, and
+    `python app.py`): same-origin only, exactly as before. Read-only API, so GET/POST with JSON only."""
+    raw = os.environ.get("PFE_CORS_ORIGINS", "") if value is None else value
+    return [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+
+
+if cors_origins():
+    from fastapi.middleware.cors import CORSMiddleware
+    app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type"])
 
 
 def managers() -> list[str]:
@@ -559,12 +574,13 @@ def main():
     p = argparse.ArgumentParser(description="Pension Fund Evaluator")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--no-browser", action="store_true")
+    p.add_argument("--host", default="127.0.0.1", help="0.0.0.0 on a server (Render: uvicorn app:app is used instead)")
     args = p.parse_args()
     url = f"http://127.0.0.1:{args.port}"
     print(f"Pension Fund Evaluator: {url}  (offline, data snapshot in data/raw/; Ctrl+C to stop)")
     if not args.no_browser:
         webbrowser.open(url)
-    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
 
 
 if __name__ == "__main__":
