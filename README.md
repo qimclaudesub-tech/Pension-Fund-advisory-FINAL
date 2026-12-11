@@ -104,7 +104,7 @@ details", stresses, filters PASS/FAIL and recovery. Core `src/pfe/core/profile.p
 ## Pension Advisor Kazakhstan 2.0 ("Compare yourself")
 
 After installing the requirements (`python -m pip install -r requirements.txt`) run `python app.py` and open
-`http://127.0.0.1:8000`. The calculator is the "Compare yourself" sub-section of the Strategy page
+`http://127.0.0.1:8001`. The calculator is the "Compare yourself" sub-section of the Strategy page
 (`#/strategy/compare`); the research rule B1 is the "Rule B1" sub-section (`#/strategy/b1`).
 
 The expert stress shocks (rule card table R7) and the slider defaults are in `config/advisor_demo.json`. Returns,
